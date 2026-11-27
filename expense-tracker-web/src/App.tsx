@@ -1,40 +1,30 @@
-import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 
-import { getExpenses } from "./api";
-import ExpenseList from "./ExpenseList";
-import type { Expense } from "./types";
-
-function getCurrentMonth() {
-  const now = new Date();
-
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-
-  return `${now.getFullYear()}-${month}`;
-}
+import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
+import CategoriesPage from "./pages/CategoriesPage";
+import DashboardPage from "./pages/DashboardPage";
+import ExpensesPage from "./pages/ExpensesPage";
+import LoginPage from "./pages/LoginPage";
 
 export default function App() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    getExpenses(getCurrentMonth())
-      .then(setExpenses)
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
   return (
-    <main>
-      <h1>Expense Tracker</h1>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
 
-      {loading && <p>Loading...</p>}
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route path="/" element={<DashboardPage />} />
 
-      {error && <p>Something went wrong: {error}</p>}
+        <Route path="/expenses" element={<ExpensesPage />} />
 
-      {!loading && !error && <ExpenseList expenses={expenses} />}
-    </main>
+        <Route path="/categories" element={<CategoriesPage />} />
+      </Route>
+    </Routes>
   );
 }

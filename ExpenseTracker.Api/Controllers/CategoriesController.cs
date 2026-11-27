@@ -1,107 +1,105 @@
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Dtos;
 using ExpenseTracker.Api.Models;
+using ExpenseTracker.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class CategoriesController : ControllerBase
+[Authorize]
+[Route("api/categories")]
+public class CategoriesController(AppDbContext db) : ControllerBase
 {
-    private readonly AppDbContext _db;
-
-    public CategoriesController(AppDbContext db)
-    {
-        _db = db;
-    }
-
     [HttpGet]
     public async Task<ActionResult<List<CategoryDto>>> GetAll()
     {
-        var categories = await _db.Categories
-            .OrderBy(c => c.Name)
+        var userId = User.GetUserId();
+
+        var categories = await db.Categories
+            .Where(category => category.UserId == userId)
+            .OrderBy(category => category.Name)
+            .Select(category => new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Color = category.Color,
+            })
             .ToListAsync();
 
-        return Ok(categories.Select(ToDto).ToList());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<CategoryDto>> GetById(int id)
-    {
-        var category = await _db.Categories.FindAsync(id);
-
-        if (category is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(ToDto(category));
+        return categories;
     }
 
     [HttpPost]
     public async Task<ActionResult<CategoryDto>> Create(SaveCategoryDto dto)
     {
+        var userId = User.GetUserId();
+
+        var name = dto.Name.Trim();
+
+        if (name.Length == 0)
+        {
+            return BadRequest(new { message = "Category name cannot be empty." });
+        }
+
+        var duplicate = await db.Categories.AnyAsync(category =>
+            category.UserId == userId && category.Name.ToLower() == name.ToLower());
+
+        if (duplicate)
+        {
+            return Conflict(new { message = $"You already have a category named \"{name}\"." });
+        }
+
         var category = new Category
         {
-            Name = dto.Name.Trim(),
-            Color = dto.Color
+            Name = name,
+            Color = dto.Color,
+            UserId = userId,
         };
 
-        _db.Categories.Add(category);
+        db.Categories.Add(category);
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = category.Id }, ToDto(category));
-    }
-
-    [HttpPut("{id}")]
-    public async Task<ActionResult<CategoryDto>> Update(int id, SaveCategoryDto dto)
-    {
-        var category = await _db.Categories.FindAsync(id);
-
-        if (category is null)
+        var result = new CategoryDto
         {
-            return NotFound();
-        }
+            Id = category.Id,
+            Name = category.Name,
+            Color = category.Color,
+        };
 
-        category.Name = dto.Name.Trim();
-        category.Color = dto.Color;
-
-        await _db.SaveChangesAsync();
-
-        return Ok(ToDto(category));
+        return Created($"/api/categories/{category.Id}", result);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var category = await _db.Categories.FindAsync(id);
+        var userId = User.GetUserId();
+
+        var category = await db.Categories
+            .FirstOrDefaultAsync(candidate => candidate.Id == id && candidate.UserId == userId);
 
         if (category is null)
         {
             return NotFound();
         }
 
-        var hasExpenses = await _db.Expenses.AnyAsync(e => e.CategoryId == id);
+        var hasExpenses = await db.Expenses.AnyAsync(expense => expense.CategoryId == id);
 
         if (hasExpenses)
         {
-            return Conflict(new { message = "This category still has expenses. Move or delete them first." });
+            return Conflict(new
+            {
+                message = $"\"{category.Name}\" still has expenses. Delete those expenses first.",
+            });
         }
 
-        _db.Categories.Remove(category);
+        db.Categories.Remove(category);
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
         return NoContent();
     }
-
-    private static CategoryDto ToDto(Category category) => new()
-    {
-        Id = category.Id,
-        Name = category.Name,
-        Color = category.Color
-    };
 }

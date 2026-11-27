@@ -8,6 +8,7 @@ public class SaveCategoryDto
     [MaxLength(50)]
     public string Name { get; set; } = string.Empty;
 
-    [RegularExpression("^#[0-9A-Fa-f]{6}$", ErrorMessage = "Color must look like #293F76.")]
-    public string Color { get; set; } = "#293F76";
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Color must look like #4f46e5.")]
+    public string Color { get; set; } = string.Empty;
 }

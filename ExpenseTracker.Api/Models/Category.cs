@@ -6,7 +6,11 @@ public class Category
 
     public string Name { get; set; } = string.Empty;
 
-    public string Color { get; set; } = "#293F76";
+    public string Color { get; set; } = "#4f46e5";
 
-    public List<Expense> Expenses { get; set; } = new();
+    public int UserId { get; set; }
+
+    public User User { get; set; } = null!;
+
+    public List<Expense> Expenses { get; set; } = [];
 }

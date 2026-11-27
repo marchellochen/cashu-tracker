@@ -1,161 +1,123 @@
-using System.Globalization;
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Dtos;
 using ExpenseTracker.Api.Models;
+using ExpenseTracker.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class ExpensesController : ControllerBase
+[Authorize]
+[Route("api/expenses")]
+public class ExpensesController(AppDbContext db) : ControllerBase
 {
-    private readonly AppDbContext _db;
-
-    public ExpensesController(AppDbContext db)
-    {
-        _db = db;
-    }
-
-    // GET /api/expenses?month=2026-10&categoryId=3
     [HttpGet]
     public async Task<ActionResult<List<ExpenseDto>>> GetAll(
         [FromQuery] string? month,
         [FromQuery] int? categoryId)
     {
-        var query = _db.Expenses
-            .Include(e => e.Category)
-            .AsQueryable();
+        var userId = User.GetUserId();
 
-        if (categoryId is not null)
+        var query = db.Expenses.Where(expense => expense.UserId == userId);
+
+        if (!string.IsNullOrEmpty(month))
         {
-            query = query.Where(e => e.CategoryId == categoryId.Value);
-        }
-
-        if (month is not null)
-        {
-            var parsed = DateTime.TryParseExact(
-                month,
-                "yyyy-MM",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var start);
-
-            if (!parsed)
+            if (!MonthParser.TryParse(month, out var start))
             {
-                return BadRequest(new { message = "month must look like 2026-10." });
+                return BadRequest(new { message = "Month must look like 2026-11." });
             }
 
             var end = start.AddMonths(1);
 
-            query = query.Where(e => e.Date >= start && e.Date < end);
+            query = query.Where(expense => expense.Date >= start && expense.Date < end);
+        }
+
+        if (categoryId is not null)
+        {
+            query = query.Where(expense => expense.CategoryId == categoryId);
         }
 
         var expenses = await query
-            .OrderByDescending(e => e.Date)
-            .ThenByDescending(e => e.Id)
+            .OrderByDescending(expense => expense.Date)
+            .ThenByDescending(expense => expense.Id)
+            .Select(expense => new ExpenseDto
+            {
+                Id = expense.Id,
+                Amount = expense.Amount,
+                Date = expense.Date,
+                Note = expense.Note,
+                CategoryId = expense.CategoryId,
+                CategoryName = expense.Category.Name,
+                CategoryColor = expense.Category.Color,
+            })
             .ToListAsync();
 
-        return Ok(expenses.Select(ToDto).ToList());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<ExpenseDto>> GetById(int id)
-    {
-        var expense = await _db.Expenses
-            .Include(e => e.Category)
-            .FirstOrDefaultAsync(e => e.Id == id);
-
-        if (expense is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(ToDto(expense));
+        return expenses;
     }
 
     [HttpPost]
     public async Task<ActionResult<ExpenseDto>> Create(SaveExpenseDto dto)
     {
-        var category = await _db.Categories.FindAsync(dto.CategoryId);
+        var userId = User.GetUserId();
+
+        // The category must exist and belong to the logged-in user
+        var category = await db.Categories
+            .FirstOrDefaultAsync(candidate =>
+                candidate.Id == dto.CategoryId && candidate.UserId == userId);
 
         if (category is null)
         {
-            return BadRequest(new { message = "Category does not exist." });
+            return BadRequest(new { message = "That category does not exist." });
         }
+
+        var note = string.IsNullOrWhiteSpace(dto.Note) ? null : dto.Note.Trim();
 
         var expense = new Expense
         {
             Amount = dto.Amount,
-            Date = dto.Date,
-            Note = dto.Note,
+            Date = dto.Date.Date,
+            Note = note,
             CategoryId = category.Id,
-            Category = category
+            UserId = userId,
         };
 
-        _db.Expenses.Add(expense);
+        db.Expenses.Add(expense);
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = expense.Id }, ToDto(expense));
+        var result = new ExpenseDto
+        {
+            Id = expense.Id,
+            Amount = expense.Amount,
+            Date = expense.Date,
+            Note = expense.Note,
+            CategoryId = category.Id,
+            CategoryName = category.Name,
+            CategoryColor = category.Color,
+        };
+
+        return Created($"/api/expenses/{expense.Id}", result);
     }
 
-    [HttpPut("{id}")]
-    public async Task<ActionResult<ExpenseDto>> Update(int id, SaveExpenseDto dto)
-    {
-        var expense = await _db.Expenses
-            .Include(e => e.Category)
-            .FirstOrDefaultAsync(e => e.Id == id);
-
-        if (expense is null)
-        {
-            return NotFound();
-        }
-
-        var category = await _db.Categories.FindAsync(dto.CategoryId);
-
-        if (category is null)
-        {
-            return BadRequest(new { message = "Category does not exist." });
-        }
-
-        expense.Amount = dto.Amount;
-        expense.Date = dto.Date;
-        expense.Note = dto.Note;
-        expense.CategoryId = category.Id;
-        expense.Category = category;
-
-        await _db.SaveChangesAsync();
-
-        return Ok(ToDto(expense));
-    }
-
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var expense = await _db.Expenses.FindAsync(id);
+        var userId = User.GetUserId();
+
+        var expense = await db.Expenses
+            .FirstOrDefaultAsync(candidate => candidate.Id == id && candidate.UserId == userId);
 
         if (expense is null)
         {
             return NotFound();
         }
 
-        _db.Expenses.Remove(expense);
+        db.Expenses.Remove(expense);
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
         return NoContent();
     }
-
-    private static ExpenseDto ToDto(Expense expense) => new()
-    {
-        Id = expense.Id,
-        Amount = expense.Amount,
-        Date = expense.Date,
-        Note = expense.Note,
-        CategoryId = expense.CategoryId,
-        CategoryName = expense.Category.Name,
-        CategoryColor = expense.Category.Color
-    };
 }

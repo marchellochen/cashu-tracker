@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: API build and tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore ExpenseTracker.slnx
+
+      - name: Build
+        run: dotnet build ExpenseTracker.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test ExpenseTracker.slnx --no-build --configuration Release
+
+  web:
+    name: Web lint and build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: expense-tracker-web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: expense-tracker-web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
