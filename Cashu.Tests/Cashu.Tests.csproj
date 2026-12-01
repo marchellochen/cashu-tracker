@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Cashu.Api\Cashu.Api.csproj" />
+    <ProjectReference Include="..\cashu-api\Cashu.Api.csproj" />
   </ItemGroup>
 
 </Project>

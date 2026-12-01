@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="Cashu.Api/Cashu.Api.csproj" />
+  <Project Path="cashu-api/Cashu.Api.csproj" />
   <Project Path="Cashu.Tests/Cashu.Tests.csproj" />
 </Solution>
