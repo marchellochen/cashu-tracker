@@ -1,15 +1,17 @@
+name: cashu-tracker
+
 services:
   db:
     image: mysql:8.4
-    container_name: expense-db
+    container_name: cashu-db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: expense_tracker
+      MYSQL_DATABASE: cashu
     ports:
       - "3306:3306"
     volumes:
-      - expense-db-data:/var/lib/mysql
+      - cashu-db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
       interval: 5s
@@ -17,4 +19,4 @@ services:
       retries: 20
 
 volumes:
-  expense-db-data:
+  cashu-db-data:

@@ -1,4 +1,4 @@
-# Expense Tracker
+# Cashu
 
 A full-stack expense tracker: log expenses (or scan a receipt), organise them into categories, and see where your money goes.
 
@@ -34,12 +34,12 @@ From the repository root:
 docker compose up -d --wait
 ```
 
-This starts MySQL 8.4 as the container `expense-db` with the database `expense_tracker` (dev password `rootpass`, port 3306).
+This starts MySQL 8.4 as the container `expense-db` with the database `cashu` (dev password `rootpass`, port 3306).
 
 ### 3. Run the API
 
 ```bash
-cd ExpenseTracker.Api
+cd Cashu.Api
 dotnet ef migrations add InitialCreate    # only the first time, or after changing the models
 dotnet run
 ```
@@ -49,7 +49,7 @@ The API listens on `http://localhost:5254`. On start-up it applies the migration
 ### 4. Run the frontend
 
 ```bash
-cd expense-tracker-web
+cd cashu-web
 npm install
 npm run dev
 ```
@@ -85,9 +85,9 @@ The xUnit tests cover registration and login, user data isolation, the category 
 ## Project layout
 
 ```
-ExpenseTracker.Api/       ASP.NET Core API (Controllers, Dtos, Models, Data, Services)
-ExpenseTracker.Tests/     xUnit tests
-expense-tracker-web/      React frontend
+Cashu.Api/       ASP.NET Core API (Controllers, Dtos, Models, Data, Services)
+Cashu.Tests/     xUnit tests
+cashu-web/      React frontend
 docker-compose.yml        MySQL
 .github/workflows/        CI pipeline
 ```
