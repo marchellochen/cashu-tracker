@@ -1,8 +1,13 @@
 import type {
   AuthResponse,
+  BillDetail,
+  BillInput,
+  BillSplit,
+  BillSummary,
   Category,
   Credentials,
   Expense,
+  SaveBill,
   SaveCategory,
   SaveExpense,
   Summary,
@@ -166,4 +171,33 @@ export function deleteExpense(id: number) {
 
 export function getSummary(month: string) {
   return request<Summary>(`/api/summary?month=${month}`);
+}
+
+export function getBills() {
+  return request<BillSummary[]>("/api/bills");
+}
+
+export function getBill(id: number) {
+  return request<BillDetail>(`/api/bills/${id}`);
+}
+
+// Works out a split on the server without saving it, for the live result
+export function previewBill(input: BillInput) {
+  return request<BillSplit>("/api/bills/preview", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function createBill(bill: SaveBill) {
+  return request<BillDetail>("/api/bills", {
+    method: "POST",
+    body: JSON.stringify(bill),
+  });
+}
+
+export function deleteBill(id: number) {
+  return request<void>(`/api/bills/${id}`, {
+    method: "DELETE",
+  });
 }

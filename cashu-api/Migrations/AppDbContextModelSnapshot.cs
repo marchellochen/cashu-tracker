@@ -22,6 +22,132 @@ namespace Cashu.Api.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("Cashu.Api.Models.Bill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date");
+
+                    b.ToTable("Bills");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillCharge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BillId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillId");
+
+                    b.ToTable("BillCharges");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BillId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillId");
+
+                    b.ToTable("BillItems");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillItemAssignment", b =>
+                {
+                    b.Property<int>("BillItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BillPersonId")
+                        .HasColumnType("int");
+
+                    b.HasKey("BillItemId", "BillPersonId");
+
+                    b.HasIndex("BillPersonId");
+
+                    b.ToTable("BillItemAssignments");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillPerson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BillId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPayer")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillId");
+
+                    b.ToTable("BillPeople");
+                });
+
             modelBuilder.Entity("Cashu.Api.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -114,6 +240,69 @@ namespace Cashu.Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Cashu.Api.Models.Bill", b =>
+                {
+                    b.HasOne("Cashu.Api.Models.User", "User")
+                        .WithMany("Bills")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillCharge", b =>
+                {
+                    b.HasOne("Cashu.Api.Models.Bill", "Bill")
+                        .WithMany("Charges")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bill");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillItem", b =>
+                {
+                    b.HasOne("Cashu.Api.Models.Bill", "Bill")
+                        .WithMany("Items")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bill");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillItemAssignment", b =>
+                {
+                    b.HasOne("Cashu.Api.Models.BillItem", "Item")
+                        .WithMany("Assignments")
+                        .HasForeignKey("BillItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cashu.Api.Models.BillPerson", "Person")
+                        .WithMany()
+                        .HasForeignKey("BillPersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Person");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillPerson", b =>
+                {
+                    b.HasOne("Cashu.Api.Models.Bill", "Bill")
+                        .WithMany("People")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bill");
+                });
+
             modelBuilder.Entity("Cashu.Api.Models.Category", b =>
                 {
                     b.HasOne("Cashu.Api.Models.User", "User")
@@ -144,6 +333,20 @@ namespace Cashu.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Cashu.Api.Models.Bill", b =>
+                {
+                    b.Navigation("Charges");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("People");
+                });
+
+            modelBuilder.Entity("Cashu.Api.Models.BillItem", b =>
+                {
+                    b.Navigation("Assignments");
+                });
+
             modelBuilder.Entity("Cashu.Api.Models.Category", b =>
                 {
                     b.Navigation("Expenses");
@@ -151,6 +354,8 @@ namespace Cashu.Api.Migrations
 
             modelBuilder.Entity("Cashu.Api.Models.User", b =>
                 {
+                    b.Navigation("Bills");
+
                     b.Navigation("Categories");
 
                     b.Navigation("Expenses");

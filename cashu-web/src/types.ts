@@ -80,3 +80,112 @@ export interface Credentials {
 
   password: string;
 }
+
+export type ChargeSplitMode = "Equal" | "Proportional";
+
+export interface BillPersonInput {
+  name: string;
+}
+
+export interface BillItemInput {
+  name: string;
+
+  price: number;
+
+  // Positions in the people list. More than one person means the item is shared.
+  personIndexes: number[];
+}
+
+export interface BillChargeInput {
+  label: string;
+
+  amount: number;
+
+  mode: ChargeSplitMode;
+}
+
+export interface BillInput {
+  people: BillPersonInput[];
+
+  items: BillItemInput[];
+
+  charges: BillChargeInput[];
+
+  // Position in people of whoever paid the bill, or null if nobody did
+  payerIndex: number | null;
+}
+
+export interface SaveBill extends BillInput {
+  title: string;
+
+  // Sent as "yyyy-MM-dd"
+  date: string;
+}
+
+export interface ItemShare {
+  name: string;
+
+  amount: number;
+
+  // How many people the item was split between (1 means it was theirs alone)
+  sharedBy: number;
+}
+
+export interface ChargeShare {
+  label: string;
+
+  amount: number;
+}
+
+export interface PersonSplit {
+  name: string;
+
+  isPayer: boolean;
+
+  items: ItemShare[];
+
+  charges: ChargeShare[];
+
+  itemsTotal: number;
+
+  chargesTotal: number;
+
+  total: number;
+
+  // What this person still has to pay the payer back
+  owesPayer: number;
+}
+
+export interface BillSplit {
+  subtotal: number;
+
+  chargesTotal: number;
+
+  total: number;
+
+  payerName: string | null;
+
+  people: PersonSplit[];
+}
+
+export interface BillSummary {
+  id: number;
+
+  title: string;
+
+  date: string;
+
+  total: number;
+
+  peopleCount: number;
+}
+
+export interface BillDetail {
+  id: number;
+
+  title: string;
+
+  date: string;
+
+  split: BillSplit;
+}

@@ -11,6 +11,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<Expense> Expenses => Set<Expense>();
 
+    public DbSet<Bill> Bills => Set<Bill>();
+
+    public DbSet<BillPerson> BillPeople => Set<BillPerson>();
+
+    public DbSet<BillItem> BillItems => Set<BillItem>();
+
+    public DbSet<BillItemAssignment> BillItemAssignments => Set<BillItemAssignment>();
+
+    public DbSet<BillCharge> BillCharges => Set<BillCharge>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>(entity =>
@@ -58,6 +68,78 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasOne(expense => expense.User)
                 .WithMany(user => user.Expenses)
                 .HasForeignKey(expense => expense.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Bill>(entity =>
+        {
+            entity.Property(bill => bill.Title).HasMaxLength(100);
+
+            entity.Property(bill => bill.Date).HasColumnType("date");
+
+            entity.HasIndex(bill => new { bill.UserId, bill.Date });
+
+            entity
+                .HasOne(bill => bill.User)
+                .WithMany(user => user.Bills)
+                .HasForeignKey(bill => bill.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BillPerson>(entity =>
+        {
+            entity.Property(person => person.Name).HasMaxLength(50);
+
+            entity
+                .HasOne(person => person.Bill)
+                .WithMany(bill => bill.People)
+                .HasForeignKey(person => person.BillId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BillItem>(entity =>
+        {
+            entity.Property(item => item.Name).HasMaxLength(100);
+
+            entity.Property(item => item.Price).HasPrecision(18, 2);
+
+            entity
+                .HasOne(item => item.Bill)
+                .WithMany(bill => bill.Items)
+                .HasForeignKey(item => item.BillId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BillItemAssignment>(entity =>
+        {
+            entity.HasKey(assignment => new { assignment.BillItemId, assignment.BillPersonId });
+
+            entity
+                .HasOne(assignment => assignment.Item)
+                .WithMany(item => item.Assignments)
+                .HasForeignKey(assignment => assignment.BillItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasOne(assignment => assignment.Person)
+                .WithMany()
+                .HasForeignKey(assignment => assignment.BillPersonId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BillCharge>(entity =>
+        {
+            entity.Property(charge => charge.Label).HasMaxLength(50);
+
+            entity.Property(charge => charge.Amount).HasPrecision(18, 2);
+
+            // Stored as text ("Equal" / "Proportional") so the table is readable
+            entity.Property(charge => charge.Mode).HasConversion<string>().HasMaxLength(20);
+
+            entity
+                .HasOne(charge => charge.Bill)
+                .WithMany(bill => bill.Charges)
+                .HasForeignKey(charge => charge.BillId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

@@ -13,4 +13,6 @@ public class User
     public List<Category> Categories { get; set; } = [];
 
     public List<Expense> Expenses { get; set; } = [];
+
+    public List<Bill> Bills { get; set; } = [];
 }

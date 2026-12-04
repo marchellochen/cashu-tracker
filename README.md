@@ -13,6 +13,7 @@ A full-stack expense tracker: log expenses (or scan a receipt), organise them in
 - Categories with colours. Deleting a category that still has expenses is refused with `409 Conflict`.
 - Add, list, filter (month and category) and delete expenses.
 - Dashboard: total for the month, expense count, spending by category (donut chart) and a six-month trend.
+- **Split bill:** split a restaurant bill between friends by what each person had. Shared items are divided evenly between the people who shared them, and tax or service charges are split equally or in proportion to what each person ordered. Amounts are whole rupiah and every split adds up exactly. Pick who paid to see who owes them what, save the bill, and copy a summary for the group chat.
 - **Receipt scanning:** upload a receipt photo and the total, date and store name are read in the browser with Tesseract.js and filled into the form for you to check before saving.
 
 ## Installation
