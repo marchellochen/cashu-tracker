@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../auth";
 
-const LOGO_SRC = "/primary_brand2.svg";
+const LOGO_SRC = "/primary-brand2.svg";
 
 /* Icons: same 20px, 1.75 stroke, currentColor style as the sidebar */
 

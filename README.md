@@ -2,9 +2,14 @@
 
 A full-stack expense tracker: log expenses (or scan a receipt), organise them into categories, and see where your money goes.
 
+**Live app:** https://cashu-tracker.vercel.app/
+
+**Live API:** https://cashu-tracker-production.up.railway.app
+
 - **Frontend:** React 19, Vite, TypeScript, React Router, Recharts, Tesseract.js
 - **Backend:** ASP.NET Core Web API (.NET 10), Entity Framework Core, JWT authentication
-- **Database:** MySQL 8.4 in Docker
+- **Database:** MySQL 8.4 (Docker locally, Railway MySQL in production)
+- **Hosting:** Vercel (frontend), Railway (API and database)
 - **Tests and CI:** xUnit, GitHub Actions
 
 ## Features
@@ -40,7 +45,7 @@ This starts MySQL 8.4 as the container `expense-db` with the database `cashu` (d
 ### 3. Run the API
 
 ```bash
-cd Cashu.Api
+cd cashu-api
 dotnet ef migrations add InitialCreate    # only the first time, or after changing the models
 dotnet run
 ```
@@ -58,6 +63,24 @@ npm run dev
 Open `http://localhost:5173`, register an account and start adding expenses.
 
 If the API runs on another address, copy `.env.example` to `.env` and change `VITE_API_URL`.
+
+## Using the deployed API
+
+The backend runs on Railway, so you can run just the frontend and skip the local database and API entirely. In `cashu-web`, create a `.env` file that points at the deployed API:
+
+```bash
+VITE_API_URL=https://cashu-tracker-production.up.railway.app
+```
+
+Then start the frontend as usual:
+
+```bash
+cd cashu-web
+npm install
+npm run dev
+```
+
+The deployed API only accepts requests from origins listed in its CORS settings, so `http://localhost:5173` must be one of the `Cors__AllowedOrigins__N` entries (see below) for this to work.
 
 ## Receipt scanning
 
@@ -83,13 +106,69 @@ The xUnit tests cover registration and login, user data isolation, the category 
 
 `.github/workflows/ci.yml` runs on every push to `main` and on pull requests. One job builds the API and runs the tests. The other installs the frontend, lints it and builds it.
 
+## Deployment
+
+The frontend is deployed on [Vercel](https://vercel.com) and the backend on [Railway](https://railway.com). The backend is two services in one project: the ASP.NET Core API and a MySQL database. Railway does not detect .NET automatically, so the API is built from a `Dockerfile` in `cashu-api/`, with the service's root directory set to `/cashu-api`.
+
+### How it fits together
+
+- The API builds in Docker, then runs on the port Railway assigns through the `PORT` variable.
+- On start-up the API applies the EF Core migrations, so the empty Railway database is created automatically on the first deploy.
+- The API reaches MySQL over Railway's private network, using values from the MySQL service's variables (`MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`).
+- Railway builds and deploys again on every push to `main`.
+
+### Environment variables
+
+Set these on the API service in Railway. The development values in `appsettings.json` are never used in production.
+
+| Variable | Purpose |
+| --- | --- |
+| `ConnectionStrings__Default` | MySQL connection string, built from the MySQL service's variables (see below) |
+| `Jwt__Key` | Secret used to sign JWTs. Use a long random string, at least 32 characters |
+| `Cors__AllowedOrigins__0` | Frontend origin allowed to call the API: `https://cashu-tracker.vercel.app` |
+
+Railway's variable references let the connection string follow the database automatically:
+
+```
+Server=${{MySQL.MYSQLHOST}};Port=${{MySQL.MYSQLPORT}};Database=${{MySQL.MYSQLDATABASE}};User=${{MySQL.MYSQLUSER}};Password=${{MySQL.MYSQLPASSWORD}}
+```
+
+Replace `MySQL` with the name of your MySQL service if it is different. Add more origins as `Cors__AllowedOrigins__1`, `Cors__AllowedOrigins__2` and so on, for example `http://localhost:5173` to run a local frontend against the deployed API. Origins must not have a trailing slash.
+
+### Deploying your own copy
+
+1. Push the repository to GitHub.
+2. In Railway, create a new project and add a **MySQL** database.
+3. Add a **GitHub repo** service for this repository and set its root directory to `/cashu-api`.
+4. Add the environment variables above.
+5. Under **Settings > Networking**, generate a public domain for the API.
+6. Open the domain and call an endpoint, for example `/api/auth/login`, to confirm it responds. The deploy logs show the migrations running.
+
+### Frontend on Vercel
+
+The frontend is a static Vite build hosted on Vercel at https://cashu-tracker.vercel.app/.
+
+1. Import the GitHub repository in Vercel and set the **Root Directory** to `cashu-web`.
+2. Use the Vite preset (build command `npm run build`, output directory `dist`).
+3. Add the environment variable `VITE_API_URL` set to the Railway API address.
+4. Deploy. Vercel builds again on every push to `main`.
+
+Vite reads `VITE_API_URL` when it builds, so after changing it you need to redeploy the frontend for the change to take effect.
+
+### Troubleshooting
+
+- **API crashes on start:** read the deploy logs. A database error usually means the connection string variable or the MySQL service name is wrong.
+- **Browser shows CORS errors:** the frontend's exact origin (scheme, host and port, no trailing slash) is missing from `Cors__AllowedOrigins__0`.
+- **Frontend still calls `localhost`:** `VITE_API_URL` is read when Vite starts or builds, so restart `npm run dev` after changing `.env`, or redeploy on Vercel after changing the variable there.
+- **Refreshing a page such as `/expenses` on Vercel shows a 404:** the app uses client-side routing, so Vercel needs a `cashu-web/vercel.json` that rewrites every path to `index.html`.
+
 ## Project layout
 
 ```
-Cashu.Api/       ASP.NET Core API (Controllers, Dtos, Models, Data, Services)
+cashu-api/       ASP.NET Core API (Controllers, Dtos, Models, Data, Services) and its Dockerfile
 Cashu.Tests/     xUnit tests
-cashu-web/      React frontend
-docker-compose.yml        MySQL
+cashu-web/       React frontend
+docker-compose.yml        MySQL for local development
 .github/workflows/        CI pipeline
 ```
 
@@ -107,7 +186,3 @@ docker-compose.yml        MySQL
 | GET | `/api/summary?month=yyyy-MM` | totals, per-category breakdown, six-month trend |
 
 All routes except `/api/auth/*` need the header `Authorization: Bearer <token>`.
-
-## Before deploying
-
-The JWT signing key and database password in `appsettings.json` are development values. Override them with environment variables (`Jwt__Key`, `ConnectionStrings__Default`) and set `Cors__AllowedOrigins__0` to your frontend's address.

@@ -151,7 +151,7 @@ export default function Layout() {
 
         <span className="brand">
           <img
-            src="/primary_brand.svg"
+            src="/primary-brand.svg"
             alt="Cashu"
             className="sidebar-logo"
           />
@@ -168,7 +168,7 @@ export default function Layout() {
         <div className="sidebar-head">
           <span className="brand">
             <img
-              src="/primary_brand.svg"
+              src="/primary-brand.svg"
               alt="Cashu"
               className="sidebar-logo"
             />
