@@ -83,16 +83,14 @@ body {
 }
 
 .brand {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
   margin: 0;
-}
-
-.brand-logo {
-  display: block;
-  height: 40px;
-  width: auto;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 /* ---- Sidebar: forest green, full height, collapses to an icon rail ---- */
@@ -109,6 +107,23 @@ body {
   overflow: hidden;
   color: var(--on-forest);
   background: var(--accent);
+}
+
+.sidebar-logo {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  max-width: 140px;
+  height: 40px;
+}
+
+.topbar .sidebar-logo {
+  height: 30px;
+}
+
+/* In the collapsed icon rail there is no room for the full logo */
+.is-collapsed .sidebar-head .sidebar-logo {
+  display: none;
 }
 
 .sidebar :focus-visible,
@@ -144,9 +159,10 @@ body {
   background: rgba(243, 235, 221, 0.08);
 }
 
-/* Nudge the toggle down so its icon lines up with the bottom of the "Cashu" text. */
+/* Nudge the toggle down so its icon lines up with the bottom of the "Cashu" text.
+   Increase or decrease the 2px to taste. */
 .app:not(.is-collapsed) .sidebar-toggle {
-  transform: translateY(1px);
+  transform: translateY(2px);
 }
 
 .nav {
@@ -933,41 +949,244 @@ button:disabled:active {
    Sign in
    ========================================================================== */
 
+/* ==========================================================================
+   Login
+   Forest brand panel on the left (desktop only), cream form card on the right.
+   ========================================================================== */
+
 .auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+}
+
+.auth-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px;
+  overflow: hidden;
+  color: var(--on-forest);
+  background: var(--accent);
+}
+
+/* Two faint rings in the corner, purely decorative */
+
+.auth-aside::before,
+.auth-aside::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(243, 235, 221, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-aside::before {
+  right: -180px;
+  bottom: -180px;
+  width: 560px;
+  height: 560px;
+}
+
+.auth-aside::after {
+  right: -80px;
+  bottom: -80px;
+  width: 360px;
+  height: 360px;
+}
+
+.auth-aside-body {
+  position: relative;
+  z-index: 1;
+  max-width: 400px;
+}
+
+.auth-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.auth-lede {
+  margin: 16px 0 40px;
+  color: var(--on-forest-2);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-feature-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: rgba(243, 235, 221, 0.1);
+}
+
+.auth-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 16px 16px 10vh;
+  padding: 24px 16px;
 }
 
 .auth-card {
   width: 100%;
   max-width: 400px;
   margin-bottom: 0;
+  padding: 32px;
 }
 
-.auth-card h1 {
-  margin: 0;
+.auth-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 50px;
+  margin-bottom: 24px;
+}
+
+.auth-logo-text {
+  display: block;
+  margin-bottom: 24px;
   color: var(--accent);
   font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 36px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.auth-card h2 {
-  margin: 8px 0 24px;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
+.auth-card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.auth-card > .link-button {
-  height: auto;
-  margin-top: 16px;
+.auth-sub {
+  margin: 4px 0 24px;
+  color: var(--muted);
+}
+
+/* Log in / Register switch */
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.auth-tabs button {
+  height: 32px;
   padding: 0;
+  color: var(--text-2);
+  background: none;
+  font-weight: 400;
+}
+
+.auth-tabs button:hover {
+  color: var(--text);
+  background: rgba(251, 248, 241, 0.5);
+}
+
+.auth-tabs button[aria-pressed="true"],
+.auth-tabs button[aria-pressed="true"]:hover {
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+}
+
+.password-toggle:hover {
+  color: var(--text);
+  background: rgba(47, 74, 58, 0.06);
+}
+
+.auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(179, 38, 30, 0.3);
+  border-radius: var(--radius-control);
+  color: var(--danger);
+  background: rgba(179, 38, 30, 0.06);
+  font-size: 13px;
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+/* Below 880px the brand panel is dropped and the form takes the whole screen */
+
+@media (max-width: 879px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
+  .auth-main {
+    min-height: 100vh;
+    padding-bottom: 10vh;
+  }
 }
 
 /* ==========================================================================
@@ -1314,8 +1533,8 @@ button:disabled:active {
     background: var(--accent);
   }
 
-  .topbar .brand-logo {
-    height: 24px;
+  .topbar .brand {
+    font-size: 18px;
   }
 
   .sidebar,
@@ -1349,13 +1568,14 @@ button:disabled:active {
     padding-left: 12px;
   }
 
-  .is-collapsed .sidebar-head .brand {
-    display: flex;
-  }
-
+  .is-collapsed .sidebar-head .brand,
   .is-collapsed .nav-label,
   .is-collapsed .user-email {
     display: revert;
+  }
+
+  .is-collapsed .sidebar-head .sidebar-logo {
+    display: block;
   }
 
   .is-collapsed .nav a,
