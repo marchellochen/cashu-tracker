@@ -125,6 +125,12 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <aside className="auth-aside" aria-hidden="true">
+        <img
+          className="auth-aside-mark"
+          src="/logo.svg"
+          alt=""
+        />
+
         <div className="auth-aside-body">
           <p className="auth-headline">Know where your money goes.</p>
 
@@ -157,7 +163,7 @@ export default function LoginPage() {
             />
           )}
 
-          <h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+          <h1>{mode === "login" ? "Welcome back!" : "Create your account"}</h1>
 
           <p className="auth-sub">
             {mode === "login"

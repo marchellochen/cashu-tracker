@@ -984,29 +984,18 @@ button:disabled:active {
   background: var(--accent);
 }
 
-/* Two faint rings in the corner, purely decorative */
+/* The outlined logo, cropped off the corner, purely decorative */
 
-.auth-aside::before,
-.auth-aside::after {
-  content: "";
+.auth-aside-mark {
   position: absolute;
-  border: 1px solid rgba(243, 235, 221, 0.1);
-  border-radius: 50%;
+  right: -10px;
+  bottom: -75px;
+  z-index: 0;
+  display: block;
+  width: 400px;
+  height: auto;
+  opacity: 0.12;
   pointer-events: none;
-}
-
-.auth-aside::before {
-  right: -180px;
-  bottom: -180px;
-  width: 560px;
-  height: 560px;
-}
-
-.auth-aside::after {
-  right: -80px;
-  bottom: -80px;
-  width: 360px;
-  height: 360px;
 }
 
 .auth-aside-body {
