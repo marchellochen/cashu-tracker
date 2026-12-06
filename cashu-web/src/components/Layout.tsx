@@ -149,7 +149,13 @@ export default function Layout() {
           {icons.menu}
         </button>
 
-        <span className="brand">Cashu</span>
+        <span className="brand">
+          <img
+            src="/primary_brand.svg"
+            alt="Cashu"
+            className="brand-logo"
+          />
+        </span>
       </header>
 
       <div
@@ -160,7 +166,13 @@ export default function Layout() {
 
       <aside id="sidebar" className={`sidebar${drawerOpen ? " is-open" : ""}`}>
         <div className="sidebar-head">
-          <span className="brand">Cashu</span>
+          <span className="brand">
+            <img
+              src="/primary_brand.svg"
+              alt="Cashu"
+              className="brand-logo"
+            />
+          </span>
 
           {/* Desktop: collapse to rail / expand */}
           <button
