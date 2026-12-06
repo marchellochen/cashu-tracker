@@ -142,6 +142,11 @@ body {
   background: rgba(243, 235, 221, 0.08);
 }
 
+/* Nudge the toggle down so its icon lines up with the bottom of the "Cashu" text. */
+.app:not(.is-collapsed) .sidebar-toggle {
+  transform: translateY(1px);
+}
+
 .nav {
   display: flex;
   flex: 1;
