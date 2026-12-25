@@ -1,10 +1,29 @@
-# Cashu
+<h1 align="center">💸 Cashu</h1>
 
-A full-stack expense tracker: log expenses (or scan a receipt), organise them into categories, and see where your money goes.
+<p align="center">
+  <em>A full-stack expense tracker: log expenses (or scan a receipt), organise them into categories, and see where your money goes.</em>
+</p>
 
-**Live app:** https://cashu-tracker.vercel.app/
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white&style=flat">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white&style=flat">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat">
+  <img alt="ASP.NET Core .NET 10" src="https://img.shields.io/badge/ASP.NET_Core-.NET_10-512BD4?logo=dotnet&logoColor=white&style=flat">
+  <img alt="Entity Framework Core" src="https://img.shields.io/badge/EF_Core-512BD4?logo=dotnet&logoColor=white&style=flat">
+  <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white&style=flat">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white&style=flat">
+  <img alt="Vercel" src="https://img.shields.io/badge/Frontend-Vercel-000000?logo=vercel&logoColor=white&style=flat">
+  <img alt="Railway" src="https://img.shields.io/badge/API_%26_DB-Railway-0B0D0E?logo=railway&logoColor=white&style=flat">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white&style=flat">
+</p>
 
-**Live API:** https://cashu-tracker-production.up.railway.app
+<p align="center">
+  <a href="https://cashu-tracker.vercel.app/">Live app</a> · <a href="https://cashu-tracker-production.up.railway.app">Live API</a>
+</p>
+
+---
+
+## Tech stack
 
 - **Frontend:** React 19, Vite, TypeScript, React Router, Recharts, Tesseract.js
 - **Backend:** ASP.NET Core Web API (.NET 10), Entity Framework Core, JWT authentication
@@ -16,8 +35,9 @@ A full-stack expense tracker: log expenses (or scan a receipt), organise them in
 
 - Register and log in (JWT). Every user only ever sees their own data. New accounts get five starter categories.
 - Categories with colours. Deleting a category that still has expenses is refused with `409 Conflict`.
-- Add, list, filter (month and category) and delete expenses.
-- Dashboard: total for the month, expense count, spending by category (donut chart) and a six-month trend.
+- **Monthly budgets:** give any category a monthly limit, set when you create it or edited later on the Categories page. The dashboard shows a progress bar for every budget with how much is left, and flags categories that are near the limit (80% or more) or over budget.
+- Add, list and delete expenses. **Filter** the list by month, a custom date range or all time, and by category, amount range and a search in the notes. All filters combine, and they run on the server.
+- Dashboard: total for the month, expense count, budget progress, spending by category (donut chart) and a six-month trend.
 - **Split bill:** split a restaurant bill between friends by what each person had. Shared items are divided evenly between the people who shared them, and tax or service charges are split equally or in proportion to what each person ordered. Amounts are whole rupiah and every split adds up exactly. Pick who paid to see who owes them what, save the bill, and copy a summary for the group chat.
 - **Receipt scanning:** upload a receipt photo and the total, date and store name are read in the browser with Tesseract.js and filled into the form for you to check before saving.
 
@@ -100,7 +120,7 @@ OCR is never perfect, so the form is only pre-filled. Check the values and use "
 dotnet test
 ```
 
-The xUnit tests cover registration and login, user data isolation, the category `409 Conflict` rule, month filtering and the summary calculation. They use an in-memory database, so no MySQL is needed.
+The xUnit tests cover registration and login, user data isolation, the category `409 Conflict` rule, the expense filters, budgets and the summary calculation. They use an in-memory database, so no MySQL is needed.
 
 ## CI
 
@@ -178,11 +198,12 @@ docker-compose.yml        MySQL for local development
 | --- | --- | --- |
 | POST | `/api/auth/register` | `{ email, password }`, returns a JWT |
 | POST | `/api/auth/login` | `{ email, password }`, returns a JWT |
-| GET, POST | `/api/categories` | |
+| GET, POST | `/api/categories` | `POST` takes `{ name, color, monthlyBudget? }` |
+| PUT | `/api/categories/{id}/budget` | `{ monthlyBudget }`, send `null` to remove the budget |
 | DELETE | `/api/categories/{id}` | `409` if the category has expenses |
-| GET | `/api/expenses?month=yyyy-MM&categoryId=` | both filters optional |
+| GET | `/api/expenses` | optional filters: `month` (yyyy-MM), `from` and `to` (yyyy-MM-dd, inclusive), `categoryId`, `minAmount`, `maxAmount`, `search` (part of the note, ignores case). All given filters must match. |
 | POST | `/api/expenses` | |
 | DELETE | `/api/expenses/{id}` | |
-| GET | `/api/summary?month=yyyy-MM` | totals, per-category breakdown, six-month trend |
+| GET | `/api/summary?month=yyyy-MM` | totals, per-category breakdown, six-month trend and budget progress (`Ok`, `Near` or `Over`) |
 
 All routes except `/api/auth/*` need the header `Authorization: Bearer <token>`.

@@ -104,7 +104,7 @@ export default function BillBuilder({
             <input
               type="text"
               maxLength={100}
-              placeholder="Dinner at the warung"
+              placeholder="Lunch at the cafe"
               value={draft.title}
               onChange={(event) => onChange({ ...draft, title: event.target.value })}
             />
@@ -177,8 +177,6 @@ export default function BillBuilder({
 
         <div className="bill-section">
           <h3 className="section-title">What did everyone have?</h3>
-
-          <p className="hint">Pick more than one person to share an item equally.</p>
 
           {draft.items.map((item, index) => (
             <div key={item.key} className="bill-block">

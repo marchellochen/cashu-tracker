@@ -30,6 +30,11 @@
 
   --danger: #b3261e;
 
+  /* Budget progress: amber for "near the limit". --warn is for bars, --warn-text is dark
+     enough to read as small text on the cream surface. */
+  --warn: #b86e00;
+  --warn-text: #8a5a00;
+
   --radius-control: 8px;
   --radius-card: 12px;
 
@@ -686,7 +691,7 @@ button:disabled:active {
   height: 192px;
 }
 
-/* A ranked list: dot, name, dotted leader, amount, then a thin share bar */
+/* A ranked list: dot, name, amount, then a thin share bar */
 
 .rank {
   display: flex;
@@ -724,15 +729,6 @@ button:disabled:active {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-/* The signature: a dotted leader between a label and its amount */
-
-.leader {
-  flex: 1;
-  min-width: 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px dotted rgba(47, 74, 58, 0.4);
-}
-
 .dot {
   width: 10px;
   height: 10px;
@@ -742,6 +738,7 @@ button:disabled:active {
 }
 
 .amount {
+  margin-left: auto;
   font-family: var(--font-figures);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -787,7 +784,7 @@ button:disabled:active {
   line-height: 16px;
 }
 
-/* An expense row: name, dotted leader and amount on the first line, date and note beneath */
+/* An expense row: name and amount on the first line, date and note beneath */
 
 .expense-row {
   align-items: flex-start;
@@ -824,9 +821,14 @@ button:disabled:active {
 
 .filters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 200px));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: end;
   gap: 16px;
   margin-bottom: 24px;
+}
+
+.filter-search {
+  grid-column: 1 / -1;
 }
 
 .filters input,
@@ -1193,7 +1195,7 @@ button:disabled:active {
 
 /* ==========================================================================
    Split bill
-   Reuses the shared card, list, leader and stat styles. Only what is new lives here.
+   Reuses the shared card, list and stat styles. Only what is new lives here.
    ========================================================================== */
 
 /* Right-hand column of the split page: result card above the saved bills */
@@ -1619,6 +1621,130 @@ button:disabled:active {
   .app,
   .sidebar,
   .scrim {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Budgets and expense filters
+   ========================================================================== */
+
+.dash > .card {
+  margin-bottom: 0;
+}
+
+.budget-header {
+  margin-bottom: 16px;
+}
+
+.budget-header h2 {
+  margin: 0;
+}
+
+.budget-alert {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.budget-alert.is-near {
+  color: var(--warn-text);
+}
+
+.budget-alert.is-over {
+  color: var(--danger);
+}
+
+.budget-list {
+  gap: 20px;
+}
+
+.budget-track {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: var(--raised);
+  border-radius: 4px;
+}
+
+.budget-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 400ms var(--ease);
+}
+
+.budget-fill.is-near {
+  background: var(--warn);
+}
+
+.budget-fill.is-over {
+  background: var(--danger);
+}
+
+.budget-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.budget-note.is-near {
+  color: var(--warn-text);
+}
+
+.budget-note.is-over {
+  color: var(--danger);
+}
+
+/* Add-category form: the budget field sits under the name */
+
+.category-form .budget-field {
+  flex: 1 1 200px;
+}
+
+.category-form input[type="number"] {
+  width: 100%;
+}
+
+@media (min-width: 880px) {
+  .split .category-form .budget-field {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Editing a budget inline in the category list */
+
+.budget-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.budget-edit input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.list .link-button.budget-action:hover {
+  color: var(--accent-hover);
+  background: rgba(47, 74, 58, 0.04);
+}
+
+/* Expenses filters */
+
+.filter-actions {
+  margin: -8px 0 16px;
+}
+
+.filter-count {
+  margin-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-fill {
     transition: none;
   }
 }

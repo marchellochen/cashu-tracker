@@ -25,8 +25,6 @@ export default function ExpenseList({ expenses, onDelete }: ExpenseListProps) {
             <div className="list-line">
               <strong>{expense.categoryName}</strong>
 
-              <span className="leader" aria-hidden="true" />
-
               <span className="amount">{formatCurrency(expense.amount)}</span>
             </div>
 

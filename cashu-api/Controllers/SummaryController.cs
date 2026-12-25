@@ -49,6 +49,28 @@ public class SummaryController(AppDbContext db) : ControllerBase
             item.CategoryName,
             item.CategoryColor));
 
-        return SummaryCalculator.Build(monthStart, rows);
+        var summary = SummaryCalculator.Build(monthStart, rows);
+
+        // Budgets are checked against the same month's per-category totals
+        var budgetData = await db.Categories
+            .Where(category => category.UserId == userId && category.MonthlyBudget != null)
+            .Select(category => new
+            {
+                category.Id,
+                category.Name,
+                category.Color,
+                Budget = category.MonthlyBudget ?? 0,
+            })
+            .ToListAsync();
+
+        var budgetCategories = budgetData.Select(item => new BudgetCategory(
+            item.Id,
+            item.Name,
+            item.Color,
+            item.Budget));
+
+        summary.Budgets = BudgetCalculator.Build(budgetCategories, summary.ByCategory);
+
+        return summary;
     }
 }

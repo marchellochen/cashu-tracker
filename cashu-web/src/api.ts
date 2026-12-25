@@ -7,6 +7,7 @@ import type {
   Category,
   Credentials,
   Expense,
+  ExpenseFilters,
   SaveBill,
   SaveCategory,
   SaveExpense,
@@ -134,21 +135,49 @@ export function createCategory(category: SaveCategory) {
   });
 }
 
+// Sets or changes a category's monthly budget. Pass null to remove it.
+export function setCategoryBudget(id: number, monthlyBudget: number | null) {
+  return request<Category>(`/api/categories/${id}/budget`, {
+    method: "PUT",
+    body: JSON.stringify({ monthlyBudget }),
+  });
+}
+
 export function deleteCategory(id: number) {
   return request<void>(`/api/categories/${id}`, {
     method: "DELETE",
   });
 }
 
-export function getExpenses(month?: string, categoryId?: number) {
+export function getExpenses(filters: ExpenseFilters = {}) {
   const params = new URLSearchParams();
 
-  if (month) {
-    params.set("month", month);
+  if (filters.month) {
+    params.set("month", filters.month);
   }
 
-  if (categoryId) {
-    params.set("categoryId", String(categoryId));
+  if (filters.categoryId) {
+    params.set("categoryId", String(filters.categoryId));
+  }
+
+  if (filters.from) {
+    params.set("from", filters.from);
+  }
+
+  if (filters.to) {
+    params.set("to", filters.to);
+  }
+
+  if (filters.minAmount !== undefined) {
+    params.set("minAmount", String(filters.minAmount));
+  }
+
+  if (filters.maxAmount !== undefined) {
+    params.set("maxAmount", String(filters.maxAmount));
+  }
+
+  if (filters.search) {
+    params.set("search", filters.search);
   }
 
   const query = params.toString();

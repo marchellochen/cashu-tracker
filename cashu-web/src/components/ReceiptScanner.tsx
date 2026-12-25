@@ -102,7 +102,7 @@ export default function ReceiptScanner({ onScanned }: ReceiptScannerProps) {
   return (
     <div className="scanner">
       <label className="scanner-button">
-        {scanning ? "Scanning..." : "Scan a receipt"}
+        {scanning ? "Scanning..." : "Upload a receipt"}
 
         <input
           ref={inputRef}
@@ -120,11 +120,6 @@ export default function ReceiptScanner({ onScanned }: ReceiptScannerProps) {
           }}
         />
       </label>
-
-      <p className="hint">
-        Upload a photo of a receipt. The total, date and store name are read
-        in your browser and filled into the form for you to check.
-      </p>
 
       {previewUrl && <img className="scanner-preview" src={previewUrl} alt="Receipt preview" />}
 

@@ -103,8 +103,6 @@ export default function SplitResult({
 
                     {person.isPayer && <span className="tag">Paid</span>}
 
-                    <span className="leader" aria-hidden="true" />
-
                     <span className="amount">{formatCurrency(person.total)}</span>
                   </div>
 
@@ -125,8 +123,6 @@ export default function SplitResult({
                             {item.sharedBy > 1 ? ` ÷${item.sharedBy}` : ""}
                           </span>
 
-                          <span className="leader" aria-hidden="true" />
-
                           <span className="amount">{formatCurrency(item.amount)}</span>
                         </li>
                       ))}
@@ -134,8 +130,6 @@ export default function SplitResult({
                       {person.charges.map((charge, chargeIndex) => (
                         <li key={`charge-${chargeIndex}`}>
                           <span>{charge.label}</span>
-
-                          <span className="leader" aria-hidden="true" />
 
                           <span className="amount">{formatCurrency(charge.amount)}</span>
                         </li>

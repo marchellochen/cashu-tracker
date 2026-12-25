@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import { getSummary } from "../api";
+import BudgetCard from "../components/BudgetCard";
 import { currentMonth, formatCurrency, formatMonth, shortMonth } from "../format";
 import type { Summary } from "../types";
 
@@ -155,6 +156,8 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {summary && <BudgetCard budgets={summary.budgets} />}
+
       {summary && (
         <div className="dash-grid">
           {summary.count > 0 && (
@@ -214,8 +217,6 @@ export default function DashboardPage() {
                         />
 
                         <span className="rank-name">{entry.categoryName}</span>
-
-                        <span className="leader" aria-hidden="true" />
 
                         <span className="amount">{formatCurrency(entry.total)}</span>
                       </div>

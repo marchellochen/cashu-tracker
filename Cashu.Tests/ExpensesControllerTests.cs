@@ -79,7 +79,7 @@ public class ExpensesControllerTests
 
         var controller = TestHelpers.WithUser(new ExpensesController(db), alice.Id);
 
-        var result = await controller.GetAll("2026-11", null);
+        var result = await controller.GetAll(new ExpenseFilterDto { Month = "2026-11" });
 
         Assert.NotNull(result.Value);
 
@@ -104,7 +104,7 @@ public class ExpensesControllerTests
 
         var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
 
-        var result = await controller.GetAll(null, transport.Id);
+        var result = await controller.GetAll(new ExpenseFilterDto { CategoryId = transport.Id });
 
         Assert.NotNull(result.Value);
 
@@ -122,7 +122,152 @@ public class ExpensesControllerTests
 
         var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
 
-        var result = await controller.GetAll("November", null);
+        var result = await controller.GetAll(new ExpenseFilterDto { Month = "November" });
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetAll_FiltersByDateRangeIncludingBothEndDays()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var category = TestHelpers.AddCategory(db, user);
+
+        TestHelpers.AddExpense(db, user, category, 1000, new DateTime(2026, 11, 4));
+        TestHelpers.AddExpense(db, user, category, 2000, new DateTime(2026, 11, 5));
+        TestHelpers.AddExpense(db, user, category, 3000, new DateTime(2026, 11, 10));
+        TestHelpers.AddExpense(db, user, category, 4000, new DateTime(2026, 11, 11));
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto
+        {
+            From = new DateTime(2026, 11, 5),
+            To = new DateTime(2026, 11, 10),
+        });
+
+        Assert.NotNull(result.Value);
+        Assert.Equal(new[] { 3000m, 2000m }, result.Value.Select(expense => expense.Amount));
+    }
+
+    [Fact]
+    public async Task GetAll_FiltersByAmountRange()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var category = TestHelpers.AddCategory(db, user);
+
+        TestHelpers.AddExpense(db, user, category, 5000, new DateTime(2026, 11, 1));
+        TestHelpers.AddExpense(db, user, category, 20000, new DateTime(2026, 11, 2));
+        TestHelpers.AddExpense(db, user, category, 50000, new DateTime(2026, 11, 3));
+        TestHelpers.AddExpense(db, user, category, 90000, new DateTime(2026, 11, 4));
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto
+        {
+            MinAmount = 20000,
+            MaxAmount = 50000,
+        });
+
+        Assert.NotNull(result.Value);
+        Assert.Equal(new[] { 50000m, 20000m }, result.Value.Select(expense => expense.Amount));
+    }
+
+    [Fact]
+    public async Task GetAll_SearchesTheNoteIgnoringCase()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var category = TestHelpers.AddCategory(db, user);
+
+        TestHelpers.AddExpense(db, user, category, 1000, new DateTime(2026, 11, 1), "Lunch at Warteg");
+        TestHelpers.AddExpense(db, user, category, 2000, new DateTime(2026, 11, 2), "Grab to campus");
+        TestHelpers.AddExpense(db, user, category, 3000, new DateTime(2026, 11, 3));
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto { Search = "  warteg " });
+
+        Assert.NotNull(result.Value);
+
+        var expense = Assert.Single(result.Value);
+
+        Assert.Equal(1000, expense.Amount);
+    }
+
+    [Fact]
+    public async Task GetAll_CombinesFilters()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var food = TestHelpers.AddCategory(db, user, "Food");
+
+        var transport = TestHelpers.AddCategory(db, user, "Transport");
+
+        TestHelpers.AddExpense(db, user, food, 30000, new DateTime(2026, 11, 5), "Lunch");
+        TestHelpers.AddExpense(db, user, food, 30000, new DateTime(2026, 10, 5), "Lunch");
+        TestHelpers.AddExpense(db, user, transport, 30000, new DateTime(2026, 11, 6), "Lunch ride");
+        TestHelpers.AddExpense(db, user, food, 8000, new DateTime(2026, 11, 7), "Lunch snack");
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto
+        {
+            Month = "2026-11",
+            CategoryId = food.Id,
+            MinAmount = 10000,
+            Search = "lunch",
+        });
+
+        Assert.NotNull(result.Value);
+
+        var expense = Assert.Single(result.Value);
+
+        Assert.Equal(new DateTime(2026, 11, 5), expense.Date);
+    }
+
+    [Fact]
+    public async Task GetAll_RejectsADateRangeThatEndsBeforeItStarts()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto
+        {
+            From = new DateTime(2026, 11, 10),
+            To = new DateTime(2026, 11, 1),
+        });
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetAll_RejectsAMinimumAmountAboveTheMaximum()
+    {
+        using var db = TestHelpers.CreateDb();
+
+        var user = TestHelpers.AddUser(db, "a@test.com");
+
+        var controller = TestHelpers.WithUser(new ExpensesController(db), user.Id);
+
+        var result = await controller.GetAll(new ExpenseFilterDto
+        {
+            MinAmount = 50000,
+            MaxAmount = 1000,
+        });
 
         Assert.IsType<BadRequestObjectResult>(result.Result);
     }

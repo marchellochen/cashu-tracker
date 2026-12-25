@@ -14,17 +14,26 @@ namespace Cashu.Api.Controllers;
 public class ExpensesController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<ExpenseDto>>> GetAll(
-        [FromQuery] string? month,
-        [FromQuery] int? categoryId)
+    public async Task<ActionResult<List<ExpenseDto>>> GetAll([FromQuery] ExpenseFilterDto filter)
     {
         var userId = User.GetUserId();
 
+        if (filter.From is not null && filter.To is not null && filter.From > filter.To)
+        {
+            return BadRequest(new { message = "The start date cannot be after the end date." });
+        }
+
+        if (filter.MinAmount is not null && filter.MaxAmount is not null
+            && filter.MinAmount > filter.MaxAmount)
+        {
+            return BadRequest(new { message = "The minimum amount cannot be above the maximum." });
+        }
+
         var query = db.Expenses.Where(expense => expense.UserId == userId);
 
-        if (!string.IsNullOrEmpty(month))
+        if (!string.IsNullOrEmpty(filter.Month))
         {
-            if (!MonthParser.TryParse(month, out var start))
+            if (!MonthParser.TryParse(filter.Month, out var start))
             {
                 return BadRequest(new { message = "Month must look like 2026-11." });
             }
@@ -34,9 +43,47 @@ public class ExpensesController(AppDbContext db) : ControllerBase
             query = query.Where(expense => expense.Date >= start && expense.Date < end);
         }
 
-        if (categoryId is not null)
+        if (filter.CategoryId is not null)
         {
+            var categoryId = filter.CategoryId.Value;
+
             query = query.Where(expense => expense.CategoryId == categoryId);
+        }
+
+        if (filter.From is not null)
+        {
+            var fromDate = filter.From.Value.Date;
+
+            query = query.Where(expense => expense.Date >= fromDate);
+        }
+
+        if (filter.To is not null)
+        {
+            var toDate = filter.To.Value.Date;
+
+            query = query.Where(expense => expense.Date <= toDate);
+        }
+
+        if (filter.MinAmount is not null)
+        {
+            var minAmount = filter.MinAmount.Value;
+
+            query = query.Where(expense => expense.Amount >= minAmount);
+        }
+
+        if (filter.MaxAmount is not null)
+        {
+            var maxAmount = filter.MaxAmount.Value;
+
+            query = query.Where(expense => expense.Amount <= maxAmount);
+        }
+
+        var search = filter.Search?.Trim().ToLower();
+
+        if (!string.IsNullOrEmpty(search))
+        {
+            query = query.Where(expense =>
+                expense.Note != null && expense.Note.ToLower().Contains(search));
         }
 
         var expenses = await query

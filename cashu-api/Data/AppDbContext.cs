@@ -38,6 +38,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             entity.Property(category => category.Color).HasMaxLength(7);
 
+            entity.Property(category => category.MonthlyBudget).HasPrecision(18, 2);
+
             entity.HasIndex(category => new { category.UserId, category.Name }).IsUnique();
 
             entity

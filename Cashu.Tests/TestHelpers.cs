@@ -31,9 +31,19 @@ public static class TestHelpers
         return user;
     }
 
-    public static Category AddCategory(AppDbContext db, User user, string name = "Food")
+    public static Category AddCategory(
+        AppDbContext db,
+        User user,
+        string name = "Food",
+        decimal? monthlyBudget = null)
     {
-        var category = new Category { Name = name, Color = "#ef4444", UserId = user.Id };
+        var category = new Category
+        {
+            Name = name,
+            Color = "#ef4444",
+            MonthlyBudget = monthlyBudget,
+            UserId = user.Id,
+        };
 
         db.Categories.Add(category);
 
@@ -47,12 +57,14 @@ public static class TestHelpers
         User user,
         Category category,
         decimal amount,
-        DateTime date)
+        DateTime date,
+        string? note = null)
     {
         var expense = new Expense
         {
             Amount = amount,
             Date = date,
+            Note = note,
             CategoryId = category.Id,
             UserId = user.Id,
         };

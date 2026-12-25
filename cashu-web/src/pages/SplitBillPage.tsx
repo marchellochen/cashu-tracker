@@ -164,8 +164,6 @@ export default function SplitBillPage() {
                       <Link to={`/split/${bill.id}`}>{bill.title}</Link>
                     </strong>
 
-                    <span className="leader" aria-hidden="true" />
-
                     <span className="amount">{formatCurrency(bill.total)}</span>
                   </div>
 

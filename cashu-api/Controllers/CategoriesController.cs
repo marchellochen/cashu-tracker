@@ -26,6 +26,7 @@ public class CategoriesController(AppDbContext db) : ControllerBase
                 Id = category.Id,
                 Name = category.Name,
                 Color = category.Color,
+                MonthlyBudget = category.MonthlyBudget,
             })
             .ToListAsync();
 
@@ -56,6 +57,7 @@ public class CategoriesController(AppDbContext db) : ControllerBase
         {
             Name = name,
             Color = dto.Color,
+            MonthlyBudget = dto.MonthlyBudget,
             UserId = userId,
         };
 
@@ -63,14 +65,28 @@ public class CategoriesController(AppDbContext db) : ControllerBase
 
         await db.SaveChangesAsync();
 
-        var result = new CategoryDto
-        {
-            Id = category.Id,
-            Name = category.Name,
-            Color = category.Color,
-        };
+        return Created($"/api/categories/{category.Id}", ToDto(category));
+    }
 
-        return Created($"/api/categories/{category.Id}", result);
+    // Sets, changes or (when MonthlyBudget is null) removes a category's monthly budget
+    [HttpPut("{id:int}/budget")]
+    public async Task<ActionResult<CategoryDto>> SetBudget(int id, SaveBudgetDto dto)
+    {
+        var userId = User.GetUserId();
+
+        var category = await db.Categories
+            .FirstOrDefaultAsync(candidate => candidate.Id == id && candidate.UserId == userId);
+
+        if (category is null)
+        {
+            return NotFound();
+        }
+
+        category.MonthlyBudget = dto.MonthlyBudget;
+
+        await db.SaveChangesAsync();
+
+        return ToDto(category);
     }
 
     [HttpDelete("{id:int}")]
@@ -101,5 +117,16 @@ public class CategoriesController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private static CategoryDto ToDto(Category category)
+    {
+        return new CategoryDto
+        {
+            Id = category.Id,
+            Name = category.Name,
+            Color = category.Color,
+            MonthlyBudget = category.MonthlyBudget,
+        };
     }
 }
