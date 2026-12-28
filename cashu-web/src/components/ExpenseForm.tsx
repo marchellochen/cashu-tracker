@@ -6,75 +6,47 @@ import { todayString } from "../format";
 import type { ParsedReceipt } from "../receiptParser";
 import type { Category } from "../types";
 import ReceiptScanner from "./ReceiptScanner";
+import UiIcon from "./UiIcon";
 
 interface ExpenseFormProps {
   categories: Category[];
-
   onCreated: () => void;
+  onCancel: () => void;
 }
 
-export default function ExpenseForm({ categories, onCreated }: ExpenseFormProps) {
+export default function ExpenseForm({ categories, onCreated, onCancel }: ExpenseFormProps) {
   const [amount, setAmount] = useState("");
-
   const [date, setDate] = useState(todayString());
-
   const [note, setNote] = useState("");
-
-  const [categoryId, setCategoryId] = useState<string>("");
-
+  const [categoryId, setCategoryId] = useState("");
   const [saving, setSaving] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
 
   function handleScanned(result: ParsedReceipt) {
-    if (result.amount !== null) {
-      setAmount(String(result.amount));
-    }
-
-    if (result.date !== null) {
-      setDate(result.date);
-    }
-
-    if (result.merchant !== null) {
-      setNote(result.merchant);
-    }
+    if (result.amount !== null) setAmount(String(result.amount));
+    if (result.date !== null) setDate(result.date);
+    if (result.merchant !== null) setNote(result.merchant);
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-
     setError(null);
-
     const parsedAmount = Number(amount);
-
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError("Enter an amount greater than zero.");
-
       return;
     }
-
     if (!categoryId) {
       setError("Choose a category.");
-
       return;
     }
-
     setSaving(true);
-
     try {
       await createExpense({
-        amount: parsedAmount,
-        date,
+        amount: parsedAmount, date,
         note: note.trim() === "" ? null : note.trim(),
         categoryId: Number(categoryId),
       });
-
-      setAmount("");
-
-      setNote("");
-
-      setDate(todayString());
-
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the expense.");
@@ -85,79 +57,58 @@ export default function ExpenseForm({ categories, onCreated }: ExpenseFormProps)
 
   if (categories.length === 0) {
     return (
-      <section className="card">
-        <h2>Add expense</h2>
-
-        <p>
-          You need at least one category first.{" "}
-          <Link to="/categories">Create a category</Link>
-        </p>
-      </section>
+      <div className="workspace-empty workspace-empty-dialog">
+        <UiIcon name="tag" size={30} />
+        <h3>Start with a category</h3>
+        <p>You'll need at least one category before recording an expense.</p>
+        <Link className="workspace-button workspace-button-primary" to="/categories">Go to categories</Link>
+      </div>
     );
   }
 
   return (
-    <section className="card">
-      <h2>Add expense</h2>
+    <form onSubmit={handleSubmit} className="expense-composer">
+      <label className="expense-amount-label">
+        How much did you spend?
+        <div className="expense-amount-field">
+          <span>Rp</span>
+          <input type="number" min="0" step="any" inputMode="decimal" autoFocus
+            placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required />
+        </div>
+      </label>
 
-      <ReceiptScanner onScanned={handleScanned} />
-
-      <form onSubmit={handleSubmit} className="form expense-form">
-        <label>
-          Amount (IDR)
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            required
-          />
-        </label>
-
-        <label>
-          Date
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            required
-          />
-        </label>
-
-        <label>
-          Category
-          <select
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            required
-          >
-            <option value="">Choose...</option>
-
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
+      <div className="workspace-field-grid">
+        <label>Category
+          <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required>
+            <option value="">Select category</option>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
         </label>
-
-        <label>
-          Note
-          <input
-            type="text"
-            maxLength={200}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
+        <label>Date
+          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
         </label>
+      </div>
 
-        {error && <p className="error">{error}</p>}
+      <label>Note <span className="workspace-optional">optional</span>
+        <input type="text" maxLength={200} placeholder="What was it for?" value={note}
+          onChange={(event) => setNote(event.target.value)} />
+      </label>
 
-        <button type="submit" disabled={saving}>
-          {saving ? "Saving..." : "Add expense"}
+      <details className="expense-scan-disclosure">
+        <summary><UiIcon name="receipt" /> Scan a receipt instead <span>Optional</span></summary>
+        <div className="expense-scan-inner">
+          <p className="hint">Upload a photo to fill in the amount, date, and merchant automatically.</p>
+          <ReceiptScanner onScanned={handleScanned} />
+        </div>
+      </details>
+
+      {error && <p className="error" role="alert">{error}</p>}
+      <footer className="workspace-form-footer">
+        <button type="button" className="workspace-button workspace-button-quiet" onClick={onCancel}>Cancel</button>
+        <button type="submit" className="workspace-button workspace-button-primary" disabled={saving}>
+          {saving ? "Saving..." : <><UiIcon name="check" /> Save expense</>}
         </button>
-      </form>
-    </section>
+      </footer>
+    </form>
   );
 }
