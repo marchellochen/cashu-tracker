@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tokens
-   Cream paper, forest green for structure, coral kept for actions, Young Serif and Dongle.
+   Cream paper, forest green for structure, coral kept for actions, Fraunces and Dongle.
    Category colours are user data and only ever appear as dots, donut
    segments and thin bars, never as text or as a fill behind text.
    ========================================================================== */
@@ -38,11 +38,11 @@
   --radius-control: 8px;
   --radius-card: 12px;
 
-  /* Young Serif: body text, forms, figures and lists. Dongle: headings and small accents only.
+  /* Fraunces: body text, forms, figures and lists. Dongle: headings and small accents only.
      Dongle has a very small x-height, so its sizes are about 1.7x a normal font. */
-  --font-display: "Dongle", "Young Serif", Georgia, "Times New Roman", serif;
-  --font-figures: "Young Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Dongle", "Fraunces", Georgia, serif;
+  --font-figures: "Fraunces", Georgia, serif;
+  --font-sans: "IBM Plex Sans", Arial, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -62,7 +62,7 @@ body {
   margin: 0;
 }
 
-/* Young Serif has a single weight, so stop the browser faking bold */
+/* Fraunces has a single weight, so stop the browser faking bold */
 strong,
 b {
   font-weight: 400;
@@ -1767,9 +1767,9 @@ button:disabled:active {
 
 .cashu-workspace h1, .cashu-workspace h2, .cashu-workspace h3,
 .workspace-dialog h2, .workspace-dialog h3 {
-  font-family: "Young Serif", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.035em;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .workspace-page-header {
@@ -1974,7 +1974,7 @@ button:disabled:active {
 .expense-stat-feature > strong {
   margin: 15px 0 14px;
   color: #fdf5e5;
-  font: 400 clamp(21px, 2.3vw, 29px)/1.35 "Young Serif", Georgia, serif;
+  font: 400 clamp(21px, 2.3vw, 29px)/1.35 "Fraunces", Georgia, serif;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -2008,7 +2008,7 @@ button:disabled:active {
 .expense-stat-compact > strong {
   margin: 20px 0 10px;
   color: var(--accent);
-  font: 400 clamp(20px, 2.1vw, 26px)/1.25 "Young Serif", Georgia, serif;
+  font: 400 clamp(20px, 2.1vw, 26px)/1.25 "Fraunces", Georgia, serif;
   overflow-wrap: anywhere;
 }
 .expense-stat-caption { margin-top: auto; color: #8b9388; font: 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
@@ -2220,7 +2220,7 @@ button:disabled:active {
   border-bottom: 2px solid #b6bea9;
   padding: 5px 0 11px;
 }
-.expense-amount-field > span { color: #81917d; font: 400 21px "Young Serif", Georgia, serif; }
+.expense-amount-field > span { color: #81917d; font: 400 21px "Fraunces", Georgia, serif; }
 .workspace-dialog .expense-amount-field input {
   flex: 1;
   width: 100%;
@@ -2232,7 +2232,7 @@ button:disabled:active {
   border-radius: 0;
   background: transparent;
   color: var(--accent);
-  font: 400 38px "Young Serif", Georgia, serif;
+  font: 400 38px "Fraunces", Georgia, serif;
 }
 .expense-amount-field:focus-within { border-color: var(--accent); }
 .workspace-dialog .expense-amount-field input:focus-visible { outline: none; }
@@ -2363,7 +2363,7 @@ button:disabled:active {
 .bill-review-facts > div { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 17px 6px; background: #f9f6ed; }
 .bill-review-facts > div + div { border-left: 1px solid #e9e5d9; }
 .bill-review-facts span { color: #869184; font: 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
-.bill-review-facts strong { color: var(--accent); font: 400 22px "Young Serif", Georgia, serif; }
+.bill-review-facts strong { color: var(--accent); font: 400 22px "Fraunces", Georgia, serif; }
 /* Split Bill: compact, directly editable optional extras. */
 .bill-extras-section { display: flex; flex-direction: column; gap: 12px; }
 .bill-extras-section .bill-section-heading { margin-top: 0; }
@@ -2409,7 +2409,7 @@ button:disabled:active {
 .split-preview-heading > span:last-child { margin-left: auto; color: #9b9f8f; font-weight: 400; letter-spacing: normal; font-size: 10px; }
 .split-preview-live { width: 7px; height: 7px; border-radius: 50%; background: #719b72; box-shadow: 0 0 0 4px #dde8d8; }
 .split-preview-column > .card { margin-bottom: 0; padding: 23px; border-radius: 16px; border-color: #dfe0d1; background: #f9f7ef; }
-.split-preview-column .card h2 { font: 400 20px "Young Serif", Georgia, serif; line-height: 1.3; color: #2f4a3a; }
+.split-preview-column .card h2 { font: 400 20px "Fraunces", Georgia, serif; line-height: 1.3; color: #2f4a3a; }
 .split-preview-column .card-header { margin-bottom: 17px; align-items: center; }
 .split-preview-column .card .hint { font: 11px/1.7 var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
 .split-preview-column .card .total { flex-direction: column; align-items: flex-start; gap: 5px; padding: 14px 0 18px; border-top: 1px solid #e5e4d9; }
@@ -2430,7 +2430,7 @@ button:disabled:active {
 .saved-bill-link { display: inline-block; color: #2d4b35; text-decoration: none; }
 .saved-bill-link:hover { text-decoration: underline; }
 .saved-bill-link h3 { margin: 0 0 12px; font-size: 17px; overflow-wrap: anywhere; }
-.saved-bill-tile > strong { color: #314f3a; font: 400 22px/1.4 "Young Serif", Georgia, serif; overflow-wrap: anywhere; }
+.saved-bill-tile > strong { color: #314f3a; font: 400 22px/1.4 "Fraunces", Georgia, serif; overflow-wrap: anywhere; }
 .saved-bill-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; margin-top: 19px; padding-top: 11px; border-top: 1px solid #e6e3d7; }
 .saved-bill-footer span { display: inline-flex; align-items: center; gap: 5px; color: #829081; font: 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
 .saved-bill-footer > a { display: inline-flex; justify-content: center; align-items: center; margin-left: auto; color: var(--accent); }
@@ -2440,8 +2440,8 @@ button:disabled:active {
 .category-summary-row > div { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: center; padding: 18px 20px; border: 1px solid #e3ddcf; border-radius: 13px; background: #faf7ef; }
 .category-summary-icon { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; background: #e6e9db; border-radius: 9px; color: #4a6d52; }
 .category-summary-row > div > span:nth-child(2) { color: #8a9589; font: 700 9px var(--workspace-ui, "Segoe UI", Arial, sans-serif); letter-spacing: .12em; }
-.category-summary-row strong { margin-top: 6px; color: var(--accent); font: 400 clamp(14px, 1.5vw, 19px) "Young Serif", Georgia, serif; line-height: 1.4; overflow-wrap: anywhere; }
-.category-panel .ledger-heading { margin-bottom: 7px; }
+.category-summary-row strong { margin-top: 6px; color: var(--accent); font: 400 clamp(14px, 1.5vw, 19px) "Fraunces", Georgia, serif; line-height: 1.4; overflow-wrap: anywhere; }
+.category-panel .ledger-heading { margin-bottom: 24px; }
 .category-section-subtitle { margin: 0 0 25px; color: #8b9688; font: 12px/1.6 var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
 .category-tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
 .category-tile {
@@ -2467,7 +2467,7 @@ button:disabled:active {
 .category-tile h3 { margin: 0 0 20px; color: #294a35; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
 .category-budget-display { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-bottom: 17px; }
 .category-budget-display span { color: #9a9e90; font: 700 9px var(--workspace-ui, "Segoe UI", Arial, sans-serif); letter-spacing: .12em; }
-.category-budget-display strong { color: #526654; font: 400 14px "Young Serif", Georgia, serif; overflow-wrap: anywhere; }
+.category-budget-display strong { color: #526654; font: 400 14px "Fraunces", Georgia, serif; overflow-wrap: anywhere; }
 .category-tile-bottom { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 9px 0 0; border-radius: 0; border-top: 1px solid #e8e4d9; color: #476a4e; background: transparent; font: 600 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
 .category-tile-bottom:hover { color: #274a35; background: transparent; }
 .category-budget-editor { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
@@ -2478,7 +2478,7 @@ button:disabled:active {
 .category-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 213px; padding: 18px; border: 1px dashed #aabbaa; border-radius: 12px; background: #f3f3e8; color: #496751; }
 .category-add-tile:hover { background: #edf0e1; }
 .category-add-tile > span { display: grid; place-items: center; width: 47px; height: 47px; border: 1px solid #bbcbb6; border-radius: 50%; }
-.category-add-tile strong { font: 400 16px "Young Serif", Georgia, serif; }
+.category-add-tile strong { font: 400 16px "Fraunces", Georgia, serif; }
 .category-add-tile small { color: #8f988a; font: 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
 .category-color-picker { display: flex; flex-direction: column; gap: 11px; }
 .category-form-label { color: #586c5d; font: 600 11px var(--workspace-ui, "Segoe UI", Arial, sans-serif); }
