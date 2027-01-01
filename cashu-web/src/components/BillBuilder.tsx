@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 
 import {
   MAX_CHARGES, MAX_ITEMS, MAX_PEOPLE, buildInput, newCharge, newItem, newPerson,
@@ -7,6 +7,9 @@ import {
 import { personColor } from "../personColors";
 import type { ChargeSplitMode } from "../types";
 import UiIcon from "./UiIcon";
+import "../billReceipt.css";
+
+const BillReceiptDialog = lazy(() => import("./BillReceiptDialog"));
 
 interface BillBuilderProps {
   draft: Draft;
@@ -24,6 +27,8 @@ export default function BillBuilder({ draft, onChange, onSubmit, saving, error }
   const [step, setStep] = useState<Step>(1);
   const [highestStep, setHighestStep] = useState<Step>(1);
   const [stepError, setStepError] = useState<string | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [receiptMessage, setReceiptMessage] = useState<string | null>(null);
   const namedPeople = draft.people.filter((person) => person.name.trim() !== "");
 
   function colorFor(key: string): string {
@@ -57,6 +62,7 @@ export default function BillBuilder({ draft, onChange, onSubmit, saving, error }
   function moveTo(next: Step) {
     setStep(next);
     setStepError(null);
+    setReceiptMessage(null);
     setHighestStep((current) => Math.max(current, next) as Step);
   }
   function nextStep() {
@@ -92,6 +98,24 @@ export default function BillBuilder({ draft, onChange, onSubmit, saving, error }
           </button>
         ))}
       </nav>
+
+      {step !== 3 && <div className="bill-receipt-entry">
+        <p>Have the receipt? Start with a photo.</p>
+        <button type="button" className="workspace-button workspace-button-outline" disabled={saving} onClick={() => setReceiptOpen(true)}>
+          <UiIcon name="receipt" size={18} /> Upload receipt
+        </button>
+      </div>}
+      {receiptMessage && <p className="bill-receipt-imported" role="status"><UiIcon name="check" size={17} />{receiptMessage}</p>}
+
+      {receiptOpen && <Suspense fallback={<p role="status">Opening receipt scanner…</p>}>
+        <BillReceiptDialog draft={draft} onClose={() => setReceiptOpen(false)} onImport={(updated, count) => {
+          onChange(updated);
+          setReceiptOpen(false);
+          const readyForItems = updated.people.filter((person) => person.name.trim()).length >= 2 && !!updated.date;
+          moveTo(readyForItems ? 2 : 1);
+          setReceiptMessage(`${count} ${count === 1 ? "item added" : "items added"}. ${readyForItems ? "Choose who had each item below." : "Add your people, then choose who had each item."}`);
+        }} />
+      </Suspense>}
 
       <form onSubmit={handleSubmit} className="bill-wizard-form">
         {step === 1 && (

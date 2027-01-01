@@ -27,8 +27,10 @@ export default function SplitBillPage() {
   const inputKey = built.input ? JSON.stringify(built.input) : null;
 
   useEffect(() => {
+    // A receipt import or reassignment must never display an older calculation.
+    setSplit(null);
+    setPreviewMessage(null);
     if (inputKey === null) {
-      setSplit(null);
       return;
     }
     let cancelled = false;
@@ -79,7 +81,7 @@ export default function SplitBillPage() {
     }
   }
 
-  const emptyMessage = built.input === null ? built.message : (previewMessage ?? undefined);
+  const emptyMessage = built.input === null ? built.message : (previewMessage ?? (split === null ? "Calculating your split…" : undefined));
 
   return (
     <div className="cashu-workspace split-workspace">
