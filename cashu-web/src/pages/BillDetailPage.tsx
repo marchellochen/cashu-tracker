@@ -11,7 +11,8 @@ export default function BillDetailPage() {
 
   const navigate = useNavigate();
 
-  const [bill, setBill] = useState<BillDetail | null>(null);
+  const [loadedBill, setBill] = useState<BillDetail | null>(null);
+  const bill = loadedBill?.id === Number(id) ? loadedBill : null;
 
   const [error, setError] = useState<string | null>(null);
 
@@ -98,7 +99,7 @@ export default function BillDetailPage() {
             </div>
           </div>
 
-          <SplitResult split={bill.split} title={bill.title} showTotal={false} />
+          <SplitResult key={bill.id} split={bill.split} title={bill.title} date={bill.date} billId={bill.id} showTotal={false} />
         </>
       )}
     </div>

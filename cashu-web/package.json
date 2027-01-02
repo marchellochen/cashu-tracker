@@ -8,9 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:receipts": "node --test tests/billReceiptParser.test.cjs tests/billReceiptImport.test.cjs"
+    "test:receipts": "node --test tests/billReceiptParser.test.cjs tests/billReceiptImport.test.cjs",
+    "test:invoices": "node --test tests/billInvoice.test.cjs"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",

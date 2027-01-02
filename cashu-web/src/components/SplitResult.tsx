@@ -3,12 +3,17 @@ import { useState } from "react";
 import { formatCurrency } from "../format";
 import { personColor } from "../personColors";
 import type { BillSplit } from "../types";
+import type { InvoiceSource } from "../billInvoice";
+import BillInvoiceDialog from "./BillInvoiceDialog";
+import UiIcon from "./UiIcon";
 
 interface SplitResultProps {
   split: BillSplit | null;
 
-  // Shown in the copied summary
+  // Shown on the downloadable invoice
   title?: string;
+  date?: string;
+  billId?: number;
 
   // Shown while there is no split to display yet
   emptyMessage?: string;
@@ -17,46 +22,15 @@ interface SplitResultProps {
   showTotal?: boolean;
 }
 
-// A plain-text version of the split that can be pasted into a group chat
-function summaryText(split: BillSplit, title?: string): string {
-  const lines = [title ? `${title}` : "Split bill", `Total ${formatCurrency(split.total)}`, ""];
-
-  for (const person of split.people) {
-    const note = person.isPayer
-      ? " (paid the bill)"
-      : split.payerName
-        ? ` (owes ${split.payerName})`
-        : "";
-
-    lines.push(`${person.name}: ${formatCurrency(person.total)}${note}`);
-  }
-
-  return lines.join("\n");
-}
-
 export default function SplitResult({
   split,
   title,
+  date,
+  billId,
   emptyMessage,
   showTotal = true,
 }: SplitResultProps) {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    if (!split) {
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(summaryText(split, title));
-
-      setCopied(true);
-
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // The browser blocked clipboard access, so there is nothing useful to show
-    }
-  }
+  const [invoice, setInvoice] = useState<InvoiceSource | null>(null);
 
   return (
     <section className="card">
@@ -64,8 +38,9 @@ export default function SplitResult({
         <h2>Split</h2>
 
         {split && (
-          <button type="button" className="link-button" onClick={() => void handleCopy()}>
-            {copied ? "Copied" : "Copy summary"}
+          <button type="button" className="link-button split-invoice-button"
+            onClick={() => setInvoice({ split: structuredClone(split), title, date, billId })}>
+            <UiIcon name="printer" size={16} />Print invoice
           </button>
         )}
       </div>
@@ -142,6 +117,7 @@ export default function SplitResult({
           </ul>
         </>
       )}
+      {invoice && <BillInvoiceDialog source={invoice} onClose={() => setInvoice(null)} />}
     </section>
   );
 }

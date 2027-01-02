@@ -15,7 +15,7 @@ export default function SplitBillPage() {
   const navigate = useNavigate();
   const [view, setView] = useState<View>("create");
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [split, setSplit] = useState<BillSplit | null>(null);
+  const [calculated, setCalculated] = useState<{ inputKey: string; split: BillSplit } | null>(null);
   const [previewMessage, setPreviewMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +25,12 @@ export default function SplitBillPage() {
 
   const built = useMemo(() => buildInput(draft), [draft]);
   const inputKey = built.input ? JSON.stringify(built.input) : null;
+  // Only export a calculation that still belongs to the current items and people.
+  const split = calculated?.inputKey === inputKey ? calculated?.split ?? null : null;
 
   useEffect(() => {
     // A receipt import or reassignment must never display an older calculation.
-    setSplit(null);
+    setCalculated(null);
     setPreviewMessage(null);
     if (inputKey === null) {
       return;
@@ -36,8 +38,8 @@ export default function SplitBillPage() {
     let cancelled = false;
     const timer = window.setTimeout(() => {
       previewBill(JSON.parse(inputKey) as BillInput)
-        .then((data) => { if (!cancelled) { setSplit(data); setPreviewMessage(null); } })
-        .catch((err: Error) => { if (!cancelled) { setSplit(null); setPreviewMessage(err.message); } });
+        .then((data) => { if (!cancelled) { setCalculated({ inputKey, split: data }); setPreviewMessage(null); } })
+        .catch((err: Error) => { if (!cancelled) { setCalculated(null); setPreviewMessage(err.message); } });
     }, 300);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [inputKey]);
@@ -105,7 +107,7 @@ export default function SplitBillPage() {
           <BillBuilder draft={draft} onChange={setDraft} onSubmit={() => void handleSave()} saving={saving} error={error} />
           <aside className="split-preview-column" aria-label="Live bill preview">
             <div className="split-preview-heading"><span className="split-preview-live" /> LIVE PREVIEW <span></span></div>
-            <SplitResult split={split} title={draft.title.trim() || undefined} emptyMessage={emptyMessage} />
+            <SplitResult split={split} title={draft.title.trim() || undefined} date={draft.date} emptyMessage={emptyMessage} />
           </aside>
       </div>
       {view === "saved" && (

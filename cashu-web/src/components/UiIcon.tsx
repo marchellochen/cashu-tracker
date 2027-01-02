@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 type IconName =
   | "plus" | "close" | "search" | "filter" | "arrow-right" | "arrow-left"
   | "receipt" | "trash" | "users" | "check" | "calendar" | "wallet"
-  | "layers" | "sparkle" | "chevron-right" | "pencil" | "clock" | "tag";
+  | "layers" | "sparkle" | "chevron-right" | "pencil" | "clock" | "tag"
+  | "printer" | "download";
 
 const paths: Record<IconName, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -24,6 +25,8 @@ const paths: Record<IconName, ReactNode> = {
   pencil: <><path d="m4 20 4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" /><path d="m14 7 3 3" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   tag: <><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" /><circle cx="8" cy="8" r="1" /></>,
+  printer: <><path d="M6 8V3h12v5M6 17H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" /><path d="M6 14h12v7H6zM17 11h1" /></>,
+  download: <><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" /></>,
 };
 
 export default function UiIcon({ name, size = 18 }: { name: IconName; size?: number }) {
